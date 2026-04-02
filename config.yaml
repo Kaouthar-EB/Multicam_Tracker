@@ -1,0 +1,69 @@
+# ============================================================
+# Multi-Camera Multi-Person Tracking — Configuration
+# ============================================================
+
+output_dir: "outputs"
+save_combined: true          # Save side-by-side video
+
+display:
+  max_width: 1280            # Preview window width limit for cv2.imshow
+  max_height: 720            # Preview window height limit for cv2.imshow
+
+# ── Detector ────────────────────────────────────────────────
+detector:
+  model: "yolov8n.pt"        # yolov8n / yolov8s / yolov8m (n=fastest)
+  confidence: 0.35           # Detection confidence threshold
+  iou: 0.45                  # NMS IoU threshold
+  classes: [0]               # 0 = person only (COCO)
+  device: "cpu"              # "cpu" | "cuda" | "mps"
+  img_size: 640              # Input resolution
+
+# ── Single-camera Tracker (ByteTrack) ───────────────────────
+tracker:
+  track_thresh: 0.5          # Confidence to start a new track
+  track_buffer: 30           # Frames to keep a lost track alive
+  match_thresh: 0.8          # IoU threshold for association
+  frame_rate: 25             # Expected FPS (used for Kalman)
+
+# ── Re-Identification ────────────────────────────────────────
+reid:
+  model: "osnet_x0_25"       # osnet_x0_25 | osnet_x0_5 | osnet_x1_0
+  weights: null              # null → auto-download from torchreid
+  device: "cpu"
+  input_size: [256, 128]     # H x W — standard ReID resolution
+  embedding_dim: 512
+  normalize: true
+
+# ── Cross-Camera Matching ────────────────────────────────────
+matching:
+  # Cosine similarity threshold to accept a cross-camera match
+  similarity_threshold: 0.80
+
+  # Temporal gating: ignore matches where time gap is impossible
+  # e.g., if cam0 sees person at t=10s, cam1 must see them within this window
+  max_time_gap: 30.0         # seconds
+
+  # Sliding window: only compare embeddings from the last N seconds
+  embedding_window: 5.0      # seconds
+
+  # Minimum frames a local track must exist before cross-cam matching
+  min_track_age: 5
+
+  # How long to keep a global identity after last seen (seconds)
+  global_id_ttl: 60.0
+
+  # EMA smoothing factor for embedding history
+  # new_embed = alpha * new + (1 - alpha) * old
+  ema_alpha: 0.9
+
+  # How many historical embeddings to store per global ID
+  max_embeddings_per_id: 30
+
+# ── Visualization ────────────────────────────────────────────
+visualization:
+  box_thickness: 2
+  font_scale: 0.6
+  show_confidence: true
+  show_cam_id: true
+  # Color palette: global IDs are assigned deterministic colors
+  palette_seed: 42

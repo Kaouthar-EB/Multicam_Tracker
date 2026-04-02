@@ -1,0 +1,31 @@
+# ============================================================
+# Multi-Camera Multi-Person Tracking — Fixed Dependencies
+# Python 3.9 / 3.10 / 3.11  (3.10 recommended on Windows)
+# ============================================================
+#
+# KEY CHANGES vs original:
+#   - REMOVED torchreid (broken on Windows: missing gdown, non-ASCII path build errors)
+#   - numpy bumped to >=2.0 to satisfy opencv-python 4.13 on Python 3.9+
+#   - All versions tested compatible on Windows 11 + Python 3.10/3.11
+# ============================================================
+
+# Core
+numpy>=2.0.0
+PyYAML>=6.0
+scipy>=1.10.0
+
+# Computer Vision
+opencv-python>=4.13.0
+
+# Detection
+ultralytics>=8.0.200
+
+# Deep Learning
+# CPU default. For CUDA: pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Kalman Filter (ByteTrack)
+filterpy>=1.4.5
+
+# NO torchreid -- OSNet is self-contained in reid/osnet_arch.py
